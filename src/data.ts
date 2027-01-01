@@ -1,0 +1,307 @@
+// Dati storici. Anni negativi = a.C. Cronologia: Hornung, Krauss & Warburton 2006,
+// la stessa che risulta dalle datazioni delle schede del Museo Egizio.
+export type Cert = 'ok' | 'ca' | 'disc' | 'trad';
+export type Reg = 'E' | 'X' | 'O'; // Egitto e Nubia | Europa | Vicino Oriente e Nord Africa
+export interface Source { id: string; t: string; u?: string; n: string }
+export interface Period { a: number; b: number; n: string; c: string }
+export interface King { a: number; b: number; n: string }
+export interface Place { n: string; lon: number; lat: number; a: number; b: number; reg: Reg; pr: number; big?: [number, number][]; note?: string }
+export interface Ev { y: number; y2?: number; t: string; d: string; p: string; reg: Reg; c: Cert; s: string[]; link?: boolean }
+export interface Obj { id: string; n: string; inv?: string; a: number; b: number; p?: string; prov: string; fl: string; rm?: string; d: string; s: string[]; c: Cert; u?: string }
+export interface Phase { a: number; b: number; c: [number, number, number][] }
+export interface Polity { id: string; n: string; col: string; ph: Phase[] }
+
+export const Y0 = -4000, Y1 = 642;
+
+const ME = 'https://collezioni.museoegizio.it/it-IT/material/';
+export const SOURCES: Source[] = [
+  { id: 'ME', t: 'Museo Egizio, Collezioni online (schede dei singoli reperti)', u: 'https://collezioni.museoegizio.it/', n: 'Date, inventari e provenienze dei reperti con il collegamento alla scheda.' },
+  { id: 'MAP', t: 'Museo Egizio, mappa dei piani (PDF)', u: 'https://museoegizio.it/static/pdf/map.pdf', n: 'Nomi delle sale e piani.' },
+  { id: 'FSA', t: 'Finestre sull’Arte, «I 10 reperti da non perdere al Museo Egizio di Torino»', u: 'https://www.finestresullarte.info/viaggi/dieci-reperti-da-vedere-museo-egizio-torino', n: 'Numeri di sala, misure e alcuni reperti senza scheda consultata.' },
+  { id: 'NEF', t: 'Museo Egizio, riallestimento delle sale di Iti e Neferu e di Ahmose', u: 'https://museoegizio.it/en/explore/news/the-reinstallation-of-the-iti-and-neferu-and-ahmose-galleries/', n: 'Nuovo allestimento della tomba.' },
+  { id: 'KHA', t: 'Museo Egizio, «Da Parigi per Kha e Merit»', u: 'https://www.museoegizio.it/en/explore/news/from-paris-for-kha-and-merit-two-masterpieces-for-the-120th-anniversary', n: 'Kha e Merit, Deir el-Medina.' },
+  { id: 'SNL', t: 'Store norske leksikon, cronologia dell’antico Egitto', u: 'https://snl.no/Kronologi_over_Det_gamle_Egypts_historie', n: 'Periodi e dinastie, in gran parte da Hornung, Krauss e Warburton.' },
+  { id: 'UEE', t: 'UCLA Encyclopedia of Egyptology, Chronology (T. Schneider)', u: 'https://uee.ucla.edu/chronology', n: 'Cronologia alternativa: mostra quanto le date possono spostarsi.' },
+  { id: 'BR', t: 'Bronk Ramsey et al. 2010, Radiocarbon-Based Chronology for Dynastic Egypt, Science 328', u: 'https://doi.org/10.1126/science.1189395', n: 'Radiocarbonio: Djoser tra 2691 e 2625 a.C., inizio del Nuovo Regno tra 1570 e 1544 a.C.' },
+  { id: 'TH', t: 'Cornell Chronicle, S. Manning sulla data di Thera (PLOS ONE 2022)', u: 'https://news.cornell.edu/node/325009', n: 'Eruzione tra circa 1609 e 1560 a.C.' },
+  { id: 'TP', t: 'Pearson et al. 2023, Scientific Reports 13', u: 'https://doi.org/10.1038/s41598-023-33696-w', n: 'Posizione diversa: metà del XVI secolo a.C.' },
+  { id: 'MT', t: 'Wikipedia, Megalithic Temples of Malta', u: 'https://en.wikipedia.org/wiki/Megalithic_Temples_of_Malta', n: 'Fasi dei templi maltesi, 3600–2500 a.C.' },
+  { id: 'OT', t: 'Wikipedia, 4th millennium BC', u: 'https://en.wikipedia.org/wiki/3600s_BC', n: 'Ötzi, circa 3300 a.C.' },
+  { id: 'ST', t: 'Wikivoyage, Prehistoric Europe', u: 'https://en.wikivoyage.org/wiki/Prehistoric_Europe', n: 'Stonehenge, 2500–2000 a.C.' },
+  { id: 'WK', t: 'Wikipedia, voci dei luoghi', u: 'https://it.wikipedia.org/', n: 'Collegamenti e confronto delle coordinate dei siti.' },
+  { id: 'HKW', t: 'E. Hornung, R. Krauss, D. Warburton (a cura di), Ancient Egyptian Chronology, Brill 2006', n: 'Anni di regno dei sovrani.' },
+  { id: 'SH', t: 'I. Shaw (a cura di), The Oxford History of Ancient Egypt, 2000', n: 'Eventi egizi.' },
+  { id: 'BRO', t: 'C. Broodbank, The Making of the Middle Sea, 2013', n: 'Mediterraneo dalla preistoria all’età classica.' },
+  { id: 'CUN', t: 'B. Cunliffe, Europe Between the Oceans, 2008', n: 'Europa fino al 1000 d.C.' },
+  { id: 'CLI', t: 'E. H. Cline, 1177 B.C. The Year Civilization Collapsed, 2014', n: 'Crisi della fine dell’età del Bronzo.' },
+  { id: 'VDM', t: 'M. Van De Mieroop, A History of the Ancient Near East, 3ª ed. 2016', n: 'Vicino Oriente.' },
+  { id: 'OCD', t: 'Oxford Classical Dictionary, 4ª ed. 2012', n: 'Grecia e Roma.' },
+  { id: 'VAR', t: 'J. Varberg, B. Gratuze, F. Kaul 2015, Journal of Archaeological Science 54', n: 'Vetro egizio e mesopotamico in Danimarca.' },
+];
+
+export const PERIODS: Period[] = [
+  { a: -4000, b: -2900, n: 'Epoca Predinastica', c: '#8c5a3c' },
+  { a: -2900, b: -2592, n: 'Epoca Protodinastica', c: '#a8442c' },
+  { a: -2592, b: -2118, n: 'Antico Regno', c: '#d99a1c' },
+  { a: -2118, b: -1980, n: 'Primo Periodo Intermedio', c: '#8f8a80' },
+  { a: -1980, b: -1759, n: 'Medio Regno', c: '#2f8f83' },
+  { a: -1759, b: -1539, n: 'Secondo Periodo Intermedio', c: '#8f8a80' },
+  { a: -1539, b: -1076, n: 'Nuovo Regno', c: '#2456a6' },
+  { a: -1076, b: -722, n: 'Terzo Periodo Intermedio', c: '#8f8a80' },
+  { a: -722, b: -332, n: 'Epoca Tarda', c: '#7a4b8f' },
+  { a: -332, b: -30, n: 'Epoca Tolemaica', c: '#2a7fb0' },
+  { a: -30, b: 395, n: 'Epoca Romana', c: '#b3202c' },
+  { a: 395, b: 642, n: 'Epoca Tardoantica', c: '#6b5a78' },
+];
+
+export const KINGS: King[] = ([
+  [-2900, -2870, 'Narmer'], [-2592, -2566, 'Djoser'], [-2543, -2510, 'Snefru'], [-2509, -2483, 'Cheope'], [-2472, -2448, 'Chefren'], [-2447, -2442, 'Micerino'],
+  [-2216, -2153, 'Pepi II'], [-2009, -1959, 'Mentuhotep II'], [-1939, -1910, 'Amenemhat I'], [-1920, -1875, 'Sesostri I'], [-1837, -1819, 'Sesostri III'], [-1818, -1773, 'Amenemhat III'],
+  [-1539, -1515, 'Ahmose'], [-1514, -1494, 'Amenhotep I'], [-1493, -1483, 'Thutmose I'], [-1482, -1480, 'Thutmose II'], [-1479, -1458, 'Hatshepsut e Thutmose III'], [-1457, -1426, 'Thutmose III'], [-1425, -1400, 'Amenhotep II'], [-1399, -1391, 'Thutmose IV'],
+  [-1390, -1353, 'Amenhotep III'], [-1352, -1336, 'Akhenaton'], [-1334, -1324, 'Tutankhamon'], [-1323, -1320, 'Ay'], [-1319, -1292, 'Horemheb'], [-1290, -1280, 'Seti I'], [-1279, -1213, 'Ramesse II'], [-1212, -1203, 'Merenptah'], [-1202, -1198, 'Seti II'],
+  [-1187, -1157, 'Ramesse III'], [-1156, -1150, 'Ramesse IV'], [-943, -923, 'Sheshonq I'], [-690, -664, 'Taharqa'], [-663, -610, 'Psammetico I'], [-609, -595, 'Necao II'], [-594, -589, 'Psammetico II'], [-570, -526, 'Amasi'], [-525, -522, 'Cambise (Persia)'], [-521, -486, 'Dario I (Persia)'],
+  [-379, -361, 'Nectanebo I'], [-360, -343, 'Nectanebo II'], [-332, -323, 'Alessandro Magno'], [-304, -284, 'Tolomeo I'], [-283, -246, 'Tolomeo II'], [-245, -222, 'Tolomeo III'], [-204, -181, 'Tolomeo V'], [-51, -30, 'Cleopatra VII'], [-29, 14, 'Augusto (Roma)'], [117, 138, 'Adriano (Roma)'], [284, 305, 'Diocleziano (Roma)'], [306, 337, 'Costantino (Roma)'], [379, 395, 'Teodosio I (Roma)'], [527, 565, 'Giustiniano (Costantinopoli)'],
+] as [number, number, string][]).map(([a, b, n]) => ({ a, b, n }));
+
+// pr = priorità dell'etichetta (più alto = resta visibile)
+export const PLACES: Record<string, Place> = {
+  menfi: { n: 'Menfi', lon: 31.25, lat: 29.85, a: -2900, b: 642, reg: 'E', pr: 9, big: [[-2900, -1980], [-1539, -332]] },
+  giza: { n: 'Giza', lon: 31.13, lat: 29.98, a: -2509, b: 642, reg: 'E', pr: 7 },
+  saqqara: { n: 'Saqqara', lon: 31.216, lat: 29.871, a: -2850, b: 642, reg: 'E', pr: 7 },
+  eliopoli: { n: 'Eliopoli', lon: 31.307, lat: 30.13, a: -2900, b: -30, reg: 'E', pr: 4 },
+  lahun: { n: 'El-Lahun', lon: 30.9667, lat: 29.2286, a: -1880, b: -1600, reg: 'E', pr: 4 },
+  amarna: { n: 'Amarna', lon: 30.9056, lat: 27.6617, a: -1349, b: -1325, reg: 'E', pr: 8, big: [[-1349, -1330]] },
+  antinoe: { n: 'Antinoe', lon: 30.88, lat: 27.81, a: 130, b: 642, reg: 'E', pr: 5 },
+  assiut: { n: 'Assiut', lon: 31.17, lat: 27.18, a: -2543, b: 642, reg: 'E', pr: 5 },
+  abido: { n: 'Abido', lon: 31.919, lat: 26.185, a: -3700, b: 400, reg: 'E', pr: 6 },
+  copto: { n: 'Copto', lon: 32.816, lat: 25.995, a: -3200, b: 642, reg: 'E', pr: 4 },
+  hammamat: { n: 'Wadi Hammamat', lon: 33.57, lat: 25.99, a: -3000, b: 300, reg: 'E', pr: 4 },
+  tebe: { n: 'Tebe', lon: 32.64, lat: 25.722, a: -2400, b: 642, reg: 'E', pr: 10, big: [[-2009, -1940], [-1539, -663]], note: 'Riva est: Karnak (25,719° N) e Luxor. Riva ovest: Deir el-Medina (25,728° N, 32,601° E), Valle dei Re, Valle delle Regine, Kom el-Hetan.' },
+  gebelein: { n: 'Gebelein', lon: 32.483, lat: 25.49, a: -3600, b: -30, reg: 'E', pr: 6 },
+  hierakon: { n: 'Ieracompoli', lon: 32.779, lat: 25.097, a: -3800, b: -1300, reg: 'E', pr: 5, big: [[-3600, -3000]] },
+  elefantina: { n: 'Elefantina e File', lon: 32.886, lat: 24.085, a: -3100, b: 642, reg: 'E', pr: 6, note: 'File si trova circa 7 km a sud di Elefantina (24,025° N).' },
+  ellesiya: { n: 'Ellesiya', lon: 31.9627, lat: 22.6226, a: -1454, b: 642, reg: 'E', pr: 7, note: 'Coordinate approssimate: il sito originale è sommerso dal lago Nasser. La cappella è a Torino.' },
+  abusimbel: { n: 'Abu Simbel', lon: 31.626, lat: 22.337, a: -1265, b: 642, reg: 'E', pr: 6 },
+  kerma: { n: 'Kerma', lon: 30.41, lat: 19.6, a: -2500, b: -1480, reg: 'E', pr: 6, big: [[-1750, -1500]] },
+  napata: { n: 'Napata', lon: 31.83, lat: 18.535, a: -1450, b: 300, reg: 'E', pr: 6, big: [[-750, -590]] },
+  avaris: { n: 'Avaris / Pi-Ramesse', lon: 31.825, lat: 30.79, a: -1850, b: -1070, reg: 'E', pr: 8, big: [[-1650, -1525], [-1279, -1100]] },
+  tanis: { n: 'Tanis', lon: 31.88, lat: 30.977, a: -1076, b: 500, reg: 'E', pr: 6, big: [[-1076, -722]] },
+  sais: { n: 'Sais', lon: 30.768, lat: 30.965, a: -722, b: -100, reg: 'E', pr: 6, big: [[-664, -525]] },
+  naucrati: { n: 'Naucrati', lon: 30.6167, lat: 30.9, a: -620, b: 500, reg: 'E', pr: 5 },
+  alessandria: { n: 'Alessandria', lon: 29.9, lat: 31.2, a: -331, b: 642, reg: 'E', pr: 10, big: [[-320, 642]] },
+  serabit: { n: 'Serabit el-Khadim', lon: 33.459, lat: 29.037, a: -1950, b: -1140, reg: 'E', pr: 3 },
+
+  malta: { n: 'Ġgantija, Malta', lon: 14.269, lat: 36.047, a: -3600, b: -2500, reg: 'X', pr: 7 },
+  otzi: { n: 'Ötzi, Alpi', lon: 10.84, lat: 46.779, a: -3350, b: -3250, reg: 'X', pr: 7 },
+  newgrange: { n: 'Newgrange', lon: -6.475, lat: 53.695, a: -3200, b: -2500, reg: 'X', pr: 5 },
+  millares: { n: 'Los Millares', lon: -2.522, lat: 36.967, a: -3200, b: -2200, reg: 'X', pr: 4 },
+  stonehenge: { n: 'Stonehenge', lon: -1.826, lat: 51.179, a: -3000, b: -1500, reg: 'X', pr: 7 },
+  keros: { n: 'Keros, Cicladi', lon: 25.65, lat: 36.89, a: -2800, b: -2200, reg: 'X', pr: 5 },
+  cnosso: { n: 'Cnosso', lon: 25.163, lat: 35.298, a: -3000, b: -1100, reg: 'X', pr: 8, big: [[-1900, -1350]] },
+  thera: { n: 'Akrotiri, Thera', lon: 25.403, lat: 36.351, a: -2000, b: -1560, reg: 'X', pr: 7 },
+  micene: { n: 'Micene', lon: 22.756, lat: 37.731, a: -1650, b: -1100, reg: 'X', pr: 8, big: [[-1400, -1190]] },
+  pilo: { n: 'Pilo', lon: 21.695, lat: 37.027, a: -1500, b: -1180, reg: 'X', pr: 4 },
+  nebra: { n: 'Nebra', lon: 11.52, lat: 51.283, a: -1800, b: -1550, reg: 'X', pr: 6 },
+  barumini: { n: 'Barumini, nuraghi', lon: 8.991, lat: 39.706, a: -1650, b: -500, reg: 'X', pr: 6 },
+  terramare: { n: 'Terramare padane', lon: 10.56, lat: 44.87, a: -1650, b: -1150, reg: 'X', pr: 5 },
+  olby: { n: 'Ølby', lon: 12.17, lat: 55.48, a: -1400, b: -1300, reg: 'X', pr: 5 },
+  uluburun: { n: 'Relitto di Uluburun', lon: 29.68, lat: 36.129, a: -1340, b: -1300, reg: 'O', pr: 7 },
+  tollense: { n: 'Tollense', lon: 13.31, lat: 53.75, a: -1270, b: -1230, reg: 'X', pr: 6 },
+  olimpia: { n: 'Olimpia', lon: 21.63, lat: 37.638, a: -900, b: 393, reg: 'X', pr: 5 },
+  atene: { n: 'Atene', lon: 23.726, lat: 37.972, a: -1400, b: 642, reg: 'X', pr: 8, big: [[-510, -86]] },
+  pitecusa: { n: 'Pitecusa', lon: 13.88, lat: 40.757, a: -770, b: -400, reg: 'X', pr: 5 },
+  tarquinia: { n: 'Tarquinia', lon: 11.75, lat: 42.25, a: -900, b: 400, reg: 'X', pr: 5 },
+  roma: { n: 'Roma', lon: 12.485, lat: 41.89, a: -753, b: 642, reg: 'X', pr: 10, big: [[-300, 450]] },
+  massalia: { n: 'Massalia', lon: 5.37, lat: 43.296, a: -600, b: 642, reg: 'X', pr: 6 },
+  vix: { n: 'Vix', lon: 4.537, lat: 47.905, a: -550, b: -450, reg: 'X', pr: 5 },
+  azio: { n: 'Azio', lon: 20.725, lat: 38.925, a: -40, b: -20, reg: 'X', pr: 7 },
+  pompei: { n: 'Pompei', lon: 14.489, lat: 40.751, a: -600, b: 79, reg: 'X', pr: 6 },
+  palestrina: { n: 'Palestrina', lon: 12.89, lat: 41.84, a: -700, b: 642, reg: 'X', pr: 3 },
+  milano: { n: 'Milano', lon: 9.19, lat: 45.464, a: -222, b: 642, reg: 'X', pr: 6, big: [[286, 402]] },
+  costantinopoli: { n: 'Costantinopoli', lon: 28.98, lat: 41.01, a: 330, b: 642, reg: 'X', pr: 9, big: [[330, 642]] },
+
+  uruk: { n: 'Uruk', lon: 45.637, lat: 31.322, a: -4000, b: 200, reg: 'O', pr: 7, big: [[-3500, -2700]] },
+  ur: { n: 'Ur', lon: 46.103, lat: 30.963, a: -3800, b: -500, reg: 'O', pr: 5, big: [[-2600, -2000]] },
+  babilonia: { n: 'Babilonia', lon: 44.421, lat: 32.542, a: -1900, b: 100, reg: 'O', pr: 8, big: [[-1792, -300]] },
+  akkad: { n: 'Akkad', lon: 44.2, lat: 33.1, a: -2334, b: -2150, reg: 'O', pr: 7, big: [[-2334, -2150]], note: 'Posizione ignota: il segnaposto è indicativo, nella zona dell’odierna Baghdad.' },
+  ninive: { n: 'Ninive', lon: 43.15, lat: 36.36, a: -2500, b: -612, reg: 'O', pr: 7, big: [[-700, -612]] },
+  ebla: { n: 'Ebla', lon: 36.798, lat: 35.798, a: -2500, b: -1600, reg: 'O', pr: 5 },
+  biblo: { n: 'Biblo', lon: 35.646, lat: 34.119, a: -3000, b: 642, reg: 'O', pr: 6 },
+  hattusa: { n: 'Hattusa', lon: 34.615, lat: 40.02, a: -1650, b: -1180, reg: 'O', pr: 8, big: [[-1600, -1180]] },
+  troia: { n: 'Troia', lon: 26.239, lat: 39.957, a: -2900, b: 400, reg: 'O', pr: 6 },
+  ugarit: { n: 'Ugarit', lon: 35.782, lat: 35.602, a: -2000, b: -1185, reg: 'O', pr: 6 },
+  kadesh: { n: 'Kadesh', lon: 36.519, lat: 34.557, a: -1700, b: -1180, reg: 'O', pr: 7 },
+  megiddo: { n: 'Megiddo', lon: 35.184, lat: 32.585, a: -3000, b: -400, reg: 'O', pr: 5 },
+  cartagine: { n: 'Cartagine', lon: 10.3309, lat: 36.858, a: -814, b: 642, reg: 'O', pr: 8, big: [[-600, -146]] },
+};
+
+const E = (y: number, p: string, t: string, d: string, s: string, c: Cert = 'ca', o: Partial<Ev> = {}): Ev => ({ y, p, t, d, s: s.split(' '), c, reg: PLACES[p].reg, ...o });
+// link: true = contatto documentato tra Egitto e mondo egeo-europeo
+export const EVENTS: Ev[] = [
+  E(-3600, 'hierakon', 'Prime città lungo il Nilo', 'Ieracompoli cresce come centro di élite e artigiani nell’Alto Egitto.', 'SH'),
+  E(-3600, 'malta', 'Templi megalitici a Malta', 'Comincia la fase di Ġgantija: i templi sono più antichi delle piramidi di circa mille anni.', 'MT', 'ca', { y2: -2500 }),
+  E(-3300, 'otzi', 'Muore Ötzi', 'L’uomo del Similaun attraversa le Alpi con un’ascia di rame.', 'OT'),
+  E(-3300, 'uruk', 'Scrittura a Uruk', 'Tavolette di contabilità in Mesopotamia, all’incirca contemporanee ai primi segni egizi.', 'VDM'),
+  E(-3200, 'abido', 'Primi geroglifici', 'Etichette iscritte nella tomba U-j di Abido.', 'SH'),
+  E(-3200, 'newgrange', 'Tomba di Newgrange', 'In Irlanda un corridoio di pietra è allineato al sole del solstizio d’inverno.', 'CUN'),
+  E(-2900, 'menfi', 'Unificazione e Menfi', 'Narmer è associato all’unione di Alto e Basso Egitto. Menfi diventa il centro del regno.', 'SNL HKW'),
+  E(-2700, 'keros', 'Figurine delle Cicladi', 'Marmi a braccia conserte, tra i primi scambi a lunga distanza dell’Egeo.', 'BRO', 'ca', { y2: -2300 }),
+  E(-2580, 'saqqara', 'Piramide a gradoni di Djoser', 'Primo grande complesso in pietra da taglio. Il radiocarbonio suggerisce una data più alta: regno iniziato tra 2691 e 2625 a.C.', 'HKW BR', 'disc'),
+  E(-2500, 'giza', 'Grande Piramide', 'Costruita per Cheope. La piramide di Chefren segue nell’arco di due generazioni.', 'HKW'),
+  E(-2500, 'stonehenge', 'Grandi pietre di Stonehenge', 'I triliti di sarsen vengono innalzati nello stesso periodo della Grande Piramide.', 'ST CUN', 'ca', { y2: -2000 }),
+  E(-2500, 'ur', 'Tombe reali di Ur', 'Oro, lapislazzuli e sepolture collettive nella Mesopotamia sumerica.', 'VDM'),
+  E(-2334, 'akkad', 'Impero di Akkad', 'Sargon riunisce le città mesopotamiche. La capitale non è mai stata trovata.', 'VDM'),
+  E(-2200, 'menfi', 'Crisi e siccità', 'Un episodio arido intorno al 2200 a.C. coincide con la fine dell’Antico Regno. Il nesso causale resta discusso.', 'BRO SH', 'disc'),
+  E(-2000, 'tebe', 'Mentuhotep II riunifica l’Egitto', 'Da Tebe torna un regno unico: inizia il Medio Regno.', 'HKW'),
+  E(-1900, 'cnosso', 'Primi palazzi a Creta', 'Cnosso, Festo e Malia: nascono i primi stati d’Europa.', 'BRO'),
+  E(-1840, 'lahun', 'Ceramica cretese in Egitto', 'Vasi di stile Kamares arrivano nella città delle maestranze di El-Lahun.', 'BRO', 'ca', { link: true }),
+  E(-1792, 'babilonia', 'Hammurabi', 'Re di Babilonia fino al 1750 a.C. secondo la cronologia media.', 'VDM', 'disc'),
+  E(-1650, 'avaris', 'Gli Hyksos ad Avaris', 'Sovrani di origine levantina governano il nord. Tebe e Kerma tengono il sud.', 'SH'),
+  E(-1650, 'barumini', 'Si diffondono i nuraghi', 'In Sardegna sorgono le prime torri. Il grande complesso di Barumini è più tardo.', 'BRO'),
+  E(-1600, 'nebra', 'Disco di Nebra sepolto', 'La più antica raffigurazione concreta del cielo in Europa finisce sottoterra, in Germania.', 'CUN'),
+  E(-1600, 'micene', 'Tombe a fossa di Micene', 'Maschere d’oro e armi: emerge l’aristocrazia micenea.', 'BRO'),
+  E(-1585, 'thera', 'Eruzione di Thera', 'Santorini esplode, probabilmente tra 1609 e 1560 a.C., durante il Secondo Periodo Intermedio. Altri studi preferiscono la metà del XVI secolo.', 'TH TP', 'disc'),
+  E(-1525, 'avaris', 'Ahmose prende Avaris', 'Finisce il dominio hyksos e nasce il Nuovo Regno.', 'HKW SH'),
+  E(-1471, 'tebe', 'Spedizione a Punt', 'Le navi di Hatshepsut riportano incenso e alberi, narrati a Deir el-Bahari.', 'SH'),
+  E(-1460, 'avaris', 'Affreschi minoici nel Delta', 'Salti sul toro in stile cretese a Tell el-Dab‘a. La datazione all’epoca thutmoside è la più accettata.', 'BRO', 'disc', { link: true }),
+  E(-1457, 'megiddo', 'Battaglia di Megiddo', 'Thutmose III sconfigge una coalizione di città cananee.', 'HKW SH'),
+  E(-1450, 'cnosso', 'I Micenei a Creta', 'I palazzi cretesi cadono. A Cnosso si scrive in lineare B, una forma di greco.', 'BRO'),
+  E(-1445, 'tebe', 'I Keftiu dipinti a Tebe', 'Nella tomba di Rekhmira inviati egei portano vasi e doni.', 'BRO', 'ca', { link: true }),
+  E(-1360, 'tebe', 'Cnosso e Micene in geroglifico', 'Una base di statua di Amenhotep III a Kom el-Hetan elenca luoghi dell’Egeo.', 'CLI', 'ca', { link: true }),
+  E(-1349, 'amarna', 'Akhenaton fonda Amarna', 'Nuova capitale per il dio Aton. L’archivio conserva la posta diplomatica del Vicino Oriente.', 'HKW SH'),
+  E(-1350, 'olby', 'Vetro egizio in Danimarca', 'Perle blu in sepolture danesi hanno la composizione del vetro egizio. Nella direzione opposta viaggia l’ambra.', 'VAR', 'ca', { link: true }),
+  E(-1324, 'tebe', 'Muore Tutankhamon', 'È sepolto nella Valle dei Re.', 'HKW'),
+  E(-1320, 'uluburun', 'Naufragio di Uluburun', 'Una nave affonda con dieci tonnellate di rame, vetro, ambra baltica e uno scarabeo d’oro di Nefertiti.', 'CLI', 'ca', { link: true }),
+  E(-1274, 'kadesh', 'Battaglia di Kadesh', 'Ramesse II contro gli Ittiti di Muwatalli II, senza un vero vincitore.', 'HKW VDM', 'ok'),
+  E(-1259, 'hattusa', 'Trattato tra Egitto e Ittiti', 'L’accordo di pace sopravvive in entrambe le versioni.', 'VDM', 'ok'),
+  E(-1250, 'tollense', 'Battaglia della Tollense', 'Nel nord della Germania centinaia di guerrieri si scontrano, in un’Europa senza scrittura.', 'CUN'),
+  E(-1180, 'micene', 'Crollano i palazzi micenei', 'Micene, Pilo e Tirinto bruciano tra fine XIII e inizio XII secolo.', 'CLI'),
+  E(-1185, 'ugarit', 'Distruzione di Ugarit', 'Una lettera parla di navi nemiche in arrivo. Negli stessi anni Hattusa è abbandonata.', 'CLI'),
+  E(-1180, 'avaris', 'Ramesse III e i Popoli del Mare', 'Battaglia alle bocche del Nilo, ottavo anno di regno, raffigurata a Medinet Habu. Il luogo esatto è ignoto.', 'CLI HKW', 'ca', { link: true }),
+  E(-1180, 'troia', 'Distruzione di Troia VIIa', 'Lo strato spesso collegato alla guerra narrata da Omero.', 'CLI', 'disc'),
+  E(-1159, 'tebe', 'Sciopero a Deir el-Medina', 'Gli operai delle tombe reali si fermano per le razioni non pagate: il primo sciopero documentato. Il papiro è a Torino.', 'ME HKW'),
+  E(-1150, 'terramare', 'Fine delle terramare', 'I villaggi della pianura padana vengono abbandonati.', 'BRO'),
+  E(-1076, 'tanis', 'Fine del Nuovo Regno', 'Il potere si divide tra Tanis e i sacerdoti di Amon a Tebe.', 'HKW'),
+  E(-925, 'megiddo', 'Campagna di Sheshonq I', 'Un faraone di origine libica marcia nel Levante.', 'HKW SH'),
+  E(-814, 'cartagine', 'Fondazione di Cartagine', 'Data tradizionale. I reperti più antichi sono di fine IX o inizio VIII secolo.', 'OCD', 'trad'),
+  E(-776, 'olimpia', 'Prime Olimpiadi', 'Data tradizionale dei giochi.', 'OCD', 'trad'),
+  E(-753, 'roma', 'Fondazione di Roma', 'Data tradizionale di Varrone. Sul Palatino c’erano già capanne.', 'OCD', 'trad'),
+  E(-740, 'pitecusa', 'Greci a Ischia', 'La coppa di Nestore porta una delle più antiche iscrizioni in alfabeto greco.', 'BRO'),
+  E(-725, 'napata', 'I faraoni neri', 'Piye scende da Napata e sottomette l’Egitto: la XXV dinastia è kushita.', 'SNL SH'),
+  E(-710, 'tarquinia', 'Il vaso di Bocchoris', 'Un vaso in faience con il nome di un faraone finisce in una tomba etrusca.', 'BRO', 'ca', { link: true }),
+  E(-663, 'tebe', 'Gli Assiri saccheggiano Tebe', 'L’esercito di Assurbanipal prende la città di Amon.', 'VDM', 'ok'),
+  E(-612, 'ninive', 'Cade Ninive', 'Medi e Babilonesi chiudono l’impero assiro.', 'VDM', 'ok'),
+  E(-620, 'naucrati', 'Greci a Naucrati', 'Emporio greco nel Delta, con santuari di molte città.', 'OCD', 'ca', { link: true }),
+  E(-600, 'massalia', 'Nasce Marsiglia', 'Coloni di Focea fondano Massalia.', 'OCD'),
+  E(-592, 'abusimbel', 'Graffiti greci ad Abu Simbel', 'Mercenari ionici di Psammetico II incidono i loro nomi sulla gamba di Ramesse II.', 'OCD', 'ca', { link: true }),
+  E(-525, 'menfi', 'Cambise conquista l’Egitto', 'L’Egitto entra nell’impero persiano.', 'SNL', 'ok'),
+  E(-500, 'vix', 'La principessa di Vix', 'In Borgogna una donna celtica è sepolta con un cratere greco alto 1,64 m.', 'CUN'),
+  E(-490, 'atene', 'Maratona', 'Atene respinge i Persiani, che governano anche l’Egitto.', 'OCD', 'ok'),
+  E(-450, 'menfi', 'Erodoto in Egitto', 'Il viaggio è raccontato nel secondo libro delle Storie.', 'OCD', 'ca', { link: true }),
+  E(-447, 'atene', 'Il Partenone', 'Lavori dal 447 al 432 a.C., duemila anni dopo Giza.', 'OCD', 'ok', { y2: -432 }),
+  E(-390, 'roma', 'I Galli a Roma', 'Sacco guidato da Brenno, 390 o 387 a.C.', 'OCD', 'trad'),
+  E(-331, 'alessandria', 'Alessandro fonda Alessandria', 'Un anno prima è stato accolto come faraone.', 'OCD', 'ok', { link: true }),
+  E(-280, 'alessandria', 'Faro e Biblioteca', 'Sotto i primi Tolomei Alessandria diventa la capitale della scienza greca.', 'OCD', 'ca', { link: true }),
+  E(-218, 'cartagine', 'Annibale verso l’Italia', 'Seconda guerra punica: gli elefanti passano le Alpi.', 'OCD', 'ok'),
+  E(-196, 'menfi', 'Decreto della Stele di Rosetta', 'Un testo in tre scritture: la chiave usata da Champollion nel 1822.', 'OCD', 'ok'),
+  E(-168, 'alessandria', 'Il giorno di Eleusi', 'Un inviato romano ferma l’esercito di Antioco IV alle porte di Alessandria.', 'OCD', 'ok', { link: true }),
+  E(-146, 'cartagine', 'Roma distrugge Cartagine', 'Nello stesso anno cade Corinto.', 'OCD', 'ok'),
+  E(-110, 'palestrina', 'Il mosaico del Nilo', 'A Palestrina un pavimento illustra il fiume dall’Etiopia al mare.', 'OCD', 'ca', { link: true }),
+  E(-48, 'alessandria', 'Cesare e Cleopatra', 'Cesare arriva ad Alessandria inseguendo Pompeo.', 'OCD', 'ok', { link: true }),
+  E(-31, 'azio', 'Battaglia di Azio', 'Ottaviano sconfigge Antonio e Cleopatra.', 'OCD', 'ok', { link: true }),
+  E(-30, 'alessandria', 'L’Egitto diventa romano', 'Cleopatra muore. L’Egitto è governato da un prefetto.', 'OCD', 'ok', { link: true }),
+  E(-10, 'roma', 'Obelischi a Roma', 'Augusto fa portare due obelischi da Eliopoli.', 'OCD', 'ok', { link: true }),
+  E(79, 'pompei', 'Eruzione del Vesuvio', 'Seppellisce anche il tempio di Iside, da poco ricostruito.', 'OCD', 'ok', { link: true }),
+  E(130, 'antinoe', 'Adriano fonda Antinoe', 'Dopo la morte di Antinoo nel Nilo.', 'OCD', 'ok', { link: true }),
+  E(313, 'milano', 'Editto di Milano', 'Libertà di culto per i cristiani.', 'OCD', 'ok'),
+  E(330, 'costantinopoli', 'Costantinopoli', 'Costantino inaugura la nuova capitale, che vivrà del grano egiziano.', 'OCD', 'ok', { link: true }),
+  E(394, 'elefantina', 'Ultimo geroglifico datato', 'Inciso a File il 24 agosto 394.', 'SH', 'ok'),
+  E(410, 'roma', 'Sacco di Roma', 'I Visigoti di Alarico entrano in città.', 'OCD', 'ok'),
+  E(476, 'roma', 'Fine dell’impero d’Occidente', 'Odoacre depone Romolo Augustolo. L’Egitto resta a Costantinopoli.', 'OCD', 'ok'),
+  E(537, 'elefantina', 'Chiude il tempio di File', 'Giustiniano mette fine all’ultimo grande culto di Iside. La data oscilla tra 535 e 537.', 'OCD', 'ca'),
+  E(642, 'alessandria', 'Conquista araba', 'Alessandria si arrende tra 641 e 642: finisce l’Egitto bizantino.', 'OCD', 'ok'),
+];
+
+export const FLOORS: Record<string, string> = { '2': 'Piano 2 · Dal Predinastico al Nuovo Regno', '1': 'Piano 1 · Deir el-Medina, Kha, Epoca Tarda', '0': 'Piano 0 · Galleria dei Re ed Ellesiya', '3': 'Piano 3 · Galleria della Scrittura', '-1': 'Piano −1 · Storia del museo' };
+const O = (id: string, n: string, a: number, b: number, p: string | undefined, prov: string, fl: string, d: string, s: string, o: Partial<Obj> = {}): Obj => ({ id, n, a, b, p, prov, fl, d, s: s.split(' '), c: 'ok', ...o });
+export const OBJECTS: Obj[] = [
+  O('mummia', 'Mummia predinastica', -3900, -3700, undefined, 'Provenienza ignota (Egitto)', '2', 'Un adulto conservato dalla sabbia, non dagli imbalsamatori. Epoca di Naqada I.', 'ME', { inv: 'Suppl. 293', u: ME + 'S_293' }),
+  O('tela', 'Tela dipinta di Gebelein', -3600, -3350, 'gebelein', 'Gebelein, scavi Farina 1930–1937', '2', 'Lino dipinto con barche, figure danzanti o piangenti e caccia all’ippopotamo.', 'ME', { inv: 'Suppl. 17138', u: ME + 'S_17138' }),
+  O('redji', 'Statua della principessa Redji', -2592, -2544, 'saqqara', 'Saqqara (?), acquisto Casa Savoia', '2', 'Granodiorite, III dinastia. Nelle guide più vecchie è chiamata Redit.', 'ME', { inv: 'Cat. 3065', u: ME + 'Cat_3065', c: 'ca' }),
+  O('tunica', 'Tunica plissettata', -2435, -2118, 'assiut', 'Assiut, Schiaparelli', '2', 'Un abito di lino a pieghe con più di quattromila anni.', 'FSA', { rm: 'sala 2' }),
+  O('iti', 'Tomba di Iti e Neferu', -2118, -1980, 'gebelein', 'Gebelein, scavi Schiaparelli', '2', 'Pitture di granai, animali e vita quotidiana dal Primo Periodo Intermedio. Riallestita nel 2025.', 'MAP NEF'),
+  O('kha', 'Tomba di Kha e Merit', -1425, -1353, 'tebe', 'Deir el-Medina (TT8), scoperta intatta nel 1906', '1', 'Il corredo di un architetto e di sua moglie: letti, cibo, abiti e la parrucca di Merit.', 'FSA KHA MAP', { rm: 'sala 7' }),
+  O('maia', 'Cappella di Maia', -1353, -1292, 'tebe', 'Deir el-Medina, missione Schiaparelli 1906', '1', 'Pitture staccate dalle pareti e rimontate a Torino.', 'FSA', { rm: 'sala 6' }),
+  O('ballerina', 'Ostrakon della ballerina', -1292, -1076, 'tebe', 'Deir el-Medina, Collezione Drovetti 1824', '1', 'Una danzatrice in posa acrobatica su una scheggia di calcare di 17 cm.', 'FSA', { rm: 'sala 6' }),
+  O('nefertari', 'Reperti della tomba di Nefertari', -1279, -1213, 'tebe', 'Valle delle Regine (QV66), Schiaparelli 1904', '1', 'La sposa di Ramesse II. La datazione mostrata è il regno del marito.', 'MAP HKW', { c: 'ca' }),
+  O('ellesiya', 'Cappella di Ellesiya', -1454, -1454, 'ellesiya', 'Nubia, donata all’Italia nel 1966', '0', 'Scavata nella roccia per Thutmose III e salvata dal lago Nasser. Porta croci incise in epoca cristiana.', 'FSA MAP', { rm: 'sala 15' }),
+  O('horemheb', 'Horemheb con il dio Amon', -1319, -1292, 'tebe', 'Tebe, acquisto Casa Savoia', '0', 'Calcare. In alcune guide è ancora attribuita a Tutankhamon.', 'ME', { inv: 'Cat. 768', u: ME + 'Cat_768' }),
+  O('sfinge', 'Sfinge dal tempio di Amon', -1292, -1250, 'tebe', 'Tempio di Amon', '0', 'Arenaria, lunga circa tre metri: di norma le sfingi stavano in coppia agli ingressi.', 'FSA', { rm: 'sala 14' }),
+  O('ramesse', 'Statua di Ramesse II', -1279, -1213, 'tebe', 'Karnak, tempio di Amon', '0', 'Granodiorite, 196 cm. Champollion la paragonò all’Apollo del Belvedere.', 'ME FSA', { inv: 'Cat. 1380', u: ME + 'Cat_1380', rm: 'sala 14' }),
+  O('seti', 'Colosso di Seti II', -1202, -1198, 'tebe', 'Karnak, tempio di Amon', '0', 'Alto 5,16 m. La statua gemella è al Louvre.', 'ME FSA', { inv: 'Cat. 1383', u: ME + 'Cat_1383', rm: 'sala 14' }),
+  O('re', 'Papiro dei Re', -1279, -1213, 'tebe', 'Provenienza non indicata nella scheda consultata; segnaposto a Tebe', '3', 'L’elenco dei faraoni su cui si fonda parte della cronologia di questa mappa. Collocazione da verificare in sala.', 'ME', { inv: 'Cat. 1874', u: ME + 'Cat_1874', c: 'ca' }),
+  O('sciopero', 'Papiro dello sciopero', -1187, -1157, 'tebe', 'Deir el-Medina (?)', '3', 'Scritto da Amunnakht: gli operai protestano per le razioni. Collocazione da verificare in sala.', 'ME', { inv: 'Cat. 1880', u: ME + 'Cat_1880', c: 'ca' }),
+  O('miniere', 'Papiro delle miniere', -1155, -1150, 'hammamat', 'Deir el-Medina (?); la mappa raffigura lo Uadi Hammamat', '3', 'Una mappa topografica di oltre tremila anni. Collocazione da verificare in sala.', 'ME', { inv: 'Cat. 1879', u: ME + 'Cat_1879', c: 'ca' }),
+  O('copto', 'Iside di Copto', -1539, -1292, 'copto', 'Forse Copto, Collezione Donati', '-1', 'Dea in granodiorite, Hathor oppure Iside.', 'FSA', { rm: 'sala 1', c: 'ca' }),
+  O('iuefankh', 'Libro dei Morti di Iuefankh', -332, -30, 'tebe', 'Area tebana, Collezione Drovetti 1824', '-1', 'Un papiro di oltre 18 metri con formule per l’aldilà.', 'FSA', { rm: 'sala 1' }),
+  O('mensa', 'Mensa Isiaca', -30, 395, 'roma', 'Roma', '-1', 'Bronzo con scene egizie prodotto nel mondo romano: l’Egitto visto dall’Europa.', 'ME', { inv: 'Cat. 7155', u: ME + 'Cat_7155' }),
+];
+
+const NL: [number, number][] = [[15.6, 32.5], [16.6, 33.3], [17.5, 33.9], [18.3, 33.6], [18.9, 33.3], [18.4, 31.9], [18, 31], [19.2, 30.5], [20, 30.4], [21, 30.6], [21.8, 31.2], [22.6, 32], [23.5, 32.8], [24.2, 32.9], [25, 32.8], [25.7, 32.6], [26.1, 32.4], [26.6, 31.7], [27.2, 31.1], [28, 30.8], [28.8, 31], [29.5, 31.2], [30.1, 31.1], [30.8, 30.7], [30.8, 31.6]];
+const nile = (a: number, b: number): [number, number, number][] => NL.filter(([la]) => la >= a && la <= b).map(([la, lo]) => [lo, la, la > 30 ? 1.1 : .85]);
+const EG = nile(24, 32), LEV: [number, number, number][] = [[34.6, 31.4, .9], [35, 32.3, 1], [35.6, 33.4, 1]], SIN: [number, number, number][] = [[33.3, 29.2, .8], [33.3, 30.6, .9]];
+const ROMA1: [number, number, number][] = [[12.5, 42, 1.6], [14.5, 41, 1.6], [16.3, 40, 1.6], [11.3, 43.8, 1.5]];
+const ROMA2: [number, number, number][] = [...ROMA1, [9, 45, 1.8], [11.8, 45.3, 1.5], [14, 37.5, 1.7], [9, 40, 1.6], [9, 42.2, .9], [-.5, 39.5, 2], [1.5, 41.6, 1.6], [-4.5, 37.5, 2.2]];
+const ROMA3: [number, number, number][] = [...ROMA2, [-4, 40, 3.2], [-7.5, 38.5, 2], [5, 43.8, 1.8], [22, 39, 2.6], [22.5, 41, 2], [20, 41, 1.6], [10, 36, 2.1], [28, 38.5, 1.8], [18, 43, 1.7]];
+const ROMA4: [number, number, number][] = [...ROMA3, [2, 46, 3.8], [0, 48, 2.6], [5, 48.5, 2.8], [4, 50.5, 1.8], [25, 35.2, 1.2], [31, 40.5, 2.4], [33, 35, 1.2], [36.3, 35, 1.8], [36, 33, 1.4], [35.5, 31.5, 1], [21.8, 32.5, 1.3], [35, 37.3, 1.5]];
+const ROMA5: [number, number, number][] = [...ROMA4, ...EG, ...SIN, [-4.5, 42.5, 3], [33, 39, 3], [36.5, 39.5, 2.2], [14, 46.8, 2.6], [18, 46, 2.4], [22, 43.6, 2.6], [26, 42.6, 2.4], [3, 35.8, 2], [6.5, 35.6, 2], [-5.5, 34.3, 2], [14, 32, 1.2], [-.8, 35, 1.6]];
+const ROMA6: [number, number, number][] = [...ROMA5, [-1.5, 52, 2.3], [-2.5, 54, 1.5], [24, 46, 2], [38.5, 36.8, 1.6], [36.5, 31.2, 1.3]];
+const PERS: [number, number, number][] = [[31, 39, 3.2], [36, 38.5, 3], [41, 37.5, 3.4], [45, 34, 3.6], [49, 31, 3.6], [36.3, 35, 1.8], [35.4, 32.5, 1.4], [33, 35, 1.1], [44, 40, 2.4], [49, 36, 3], [28, 38.2, 1.6]];
+const ALEX: [number, number, number][] = [...PERS, ...EG, [22.8, 40.8, 1.8], [22.5, 38.8, 1.6], [26, 42, 1.8]];
+const MES: [number, number, number][] = [[44.5, 32.5, 1.3], [45.7, 31.4, 1.2]];
+export const POLITIES: Polity[] = [
+  { id: 'eg', n: 'Egitto', col: '#e0a526', ph: [
+    { a: -3600, b: -3000, c: nile(24.8, 27) }, { a: -3000, b: -2118, c: [...EG, ...SIN.slice(0, 1)] }, { a: -2118, b: -2000, c: nile(24, 26.7) },
+    { a: -2000, b: -1700, c: [...nile(21.7, 32), ...SIN.slice(0, 1)] }, { a: -1700, b: -1525, c: nile(24, 27.3) }, { a: -1525, b: -1450, c: [...nile(19, 32), ...SIN, ...LEV.slice(0, 2)] },
+    { a: -1450, b: -1140, c: [...nile(17.9, 32), ...SIN, ...LEV] }, { a: -1140, b: -1076, c: nile(20, 32) }, { a: -1076, b: -725, c: EG }, { a: -656, b: -525, c: [...EG, ...SIN.slice(1)] }, { a: -404, b: -343, c: EG },
+  ] },
+  { id: 'her', n: 'Eracleopoli', col: '#b98a4a', ph: [{ a: -2118, b: -2000, c: nile(27.1, 32) }] },
+  { id: 'hy', n: 'Hyksos', col: '#7d9a3c', ph: [{ a: -1650, b: -1525, c: [...nile(27.9, 32), ...SIN.slice(1), LEV[0]] }] },
+  { id: 'ku', n: 'Kush', col: '#8a5aa0', ph: [{ a: -2400, b: -1500, c: nile(18.5, 20.5) }, { a: -1750, b: -1525, c: nile(18, 23) }, { a: -1000, b: -725, c: nile(17.8, 21) }, { a: -725, b: -656, c: nile(17, 32) }, { a: -656, b: 330, c: nile(16, 20.5) }] },
+  { id: 'pt', n: 'Regno tolemaico', col: '#e0a526', ph: [{ a: -305, b: -200, c: [...nile(22.5, 32), ...SIN, ...LEV, [33, 35, 1.1], [21.8, 32.5, 1.2]] }, { a: -200, b: -96, c: [...nile(23, 32), ...SIN, [33, 35, 1.1], [21.8, 32.5, 1.2]] }, { a: -96, b: -30, c: [...nile(23.5, 32), ...SIN] }] },
+  { id: 'ma', n: 'Malta dei templi', col: '#4f9c86', ph: [{ a: -3600, b: -2500, c: [[14.3, 36, .6]] }] },
+  { id: 'at', n: 'Megalitismo atlantico', col: '#718f5c', ph: [{ a: -4000, b: -2400, c: [[-3, 47.8, 1.3], [-1.9, 51.3, 1.2], [-6.5, 53.6, 1.2], [-8, 38.6, 1.1]] }] },
+  { id: 'cy', n: 'Cicladi', col: '#5db0c4', ph: [{ a: -3000, b: -2000, c: [[25.3, 37, .8]] }] },
+  { id: 'mi', n: 'Creta minoica', col: '#2f93b8', ph: [{ a: -2000, b: -1450, c: [[24.9, 35.2, 1.3], [25.4, 36.4, .5]] }] },
+  { id: 'my', n: 'Micenei', col: '#3f6fc0', ph: [{ a: -1600, b: -1450, c: [[22.3, 37.6, 1.2], [23.3, 38.4, .9]] }, { a: -1450, b: -1180, c: [[22.2, 37.6, 1.3], [23, 38.7, 1.1], [24.9, 35.2, 1.2], [25.4, 37, .7]] }] },
+  { id: 'nu', n: 'Civiltà nuragica', col: '#3f9478', ph: [{ a: -1700, b: -500, c: [[9, 40, 1.4]] }] },
+  { id: 'te', n: 'Terramare', col: '#a5794a', ph: [{ a: -1650, b: -1150, c: [[10.6, 45, 1]] }] },
+  { id: 'su', n: 'Città sumeriche', col: '#a3783c', ph: [{ a: -3500, b: -2334, c: MES }, { a: -2112, b: -2004, c: [...MES, [44, 33.5, 1.2]] }] },
+  { id: 'ak', n: 'Akkad', col: '#96533a', ph: [{ a: -2334, b: -2154, c: [...MES, [43.5, 34, 1.5], [42.5, 36, 1.5], [40, 35.5, 1.5]] }] },
+  { id: 'ba', n: 'Babilonia', col: '#a3783c', ph: [{ a: -1792, b: -1595, c: [...MES, [43.5, 34, 1.4], [41.2, 34.6, 1]] }, { a: -1550, b: -1155, c: [...MES, [44, 33.6, 1.2]] }, { a: -612, b: -539, c: [...MES, [43.5, 34, 1.5], [41, 36, 2], [37.5, 35.5, 2], [35.5, 32.5, 1.3]] }] },
+  { id: 'hi', n: 'Ittiti', col: '#b5472f', ph: [{ a: -1650, b: -1350, c: [[34, 39.8, 2], [35.5, 38.5, 1.6]] }, { a: -1350, b: -1180, c: [[34, 39.6, 2.6], [31.5, 38.6, 1.8], [36.5, 38, 2], [37, 36, 1.5]] }] },
+  { id: 'mt', n: 'Mitanni', col: '#7c6a9c', ph: [{ a: -1500, b: -1340, c: [[40, 36.7, 1.8], [37.6, 36.3, 1.3], [42.5, 36.5, 1.2]] }] },
+  { id: 'as', n: 'Assiria', col: '#7d3434', ph: [{ a: -1340, b: -911, c: [[43.2, 36, 1.3], [41.5, 36.6, 1.2]] }, { a: -911, b: -740, c: [[43, 36, 1.9], [40, 36.6, 1.9]] }, { a: -740, b: -612, c: [[43, 36, 2.4], [39.5, 36.6, 2.4], [44.6, 32.7, 1.8], [37, 35, 1.8], [35.5, 32.8, 1.2], [36, 37.5, 1.5]] }] },
+  { id: 'fe', n: 'Città fenicie', col: '#b03a7c', ph: [{ a: -1150, b: -740, c: [[35.6, 33.9, .7]] }] },
+  { id: 'ca', n: 'Cartagine', col: '#b03a7c', ph: [{ a: -650, b: -241, c: [[10, 36.4, 1.6], [12.9, 37.9, .7], [8.8, 39.5, 1.1], [14, 32.5, 1], [5, 36.5, 1]] }, { a: -241, b: -202, c: [[10, 36.2, 1.7], [-3.5, 37.5, 2.2], [-.8, 38, 1.2], [5, 36.5, 1]] }, { a: -202, b: -146, c: [[10.1, 36.4, 1.1]] }] },
+  { id: 'gr', n: 'Poleis greche', col: '#3f6fc0', ph: [{ a: -800, b: -550, c: [[22.6, 38.2, 1.7], [26.9, 38, .9], [24.9, 35.2, 1.1], [15.1, 37.2, .6], [14.3, 40.8, .5]] }, { a: -550, b: -338, c: [[22.6, 38.4, 2], [24.9, 35.2, 1.1], [15, 37.3, .9], [16.8, 40, .9], [14.3, 40.8, .5], [5.4, 43.3, .6], [21.8, 32.7, .7]] }] },
+  { id: 'et', n: 'Etruschi', col: '#c07038', ph: [{ a: -900, b: -550, c: [[11.5, 42.9, 1.2]] }, { a: -550, b: -396, c: [[11.5, 43, 1.3], [11.3, 44.7, 1]] }, { a: -396, b: -280, c: [[11.4, 43.1, 1.1]] }] },
+  { id: 'ce', n: 'Hallstatt e La Tène', col: '#4c9454', ph: [{ a: -800, b: -450, c: [[13.5, 47.6, 1.9], [9.3, 48.2, 1.9], [5.3, 47.5, 1.6]] }, { a: -450, b: -50, c: [[13.5, 48.5, 2.3], [9, 48.6, 2.3], [4, 48, 2.8], [1, 46.5, 2.5], [18, 47.3, 2]] }] },
+  { id: 'pe', n: 'Impero persiano', col: '#6a4fb0', ph: [{ a: -539, b: -525, c: PERS }, { a: -525, b: -404, c: [...PERS, ...EG, ...SIN] }, { a: -404, b: -343, c: PERS }, { a: -343, b: -332, c: [...PERS, ...EG] }] },
+  { id: 'mc', n: 'Macedonia', col: '#4a63b8', ph: [{ a: -338, b: -332, c: [[22.8, 40.8, 1.8], [22.5, 38.6, 1.6], [26, 42, 1.6]] }, { a: -332, b: -305, c: ALEX }, { a: -305, b: -168, c: [[22.5, 40.7, 1.8], [22.6, 39.2, 1.2]] }] },
+  { id: 'se', n: 'Seleucidi', col: '#7488b0', ph: [{ a: -305, b: -188, c: [[37, 36.2, 2], [41, 36, 2.4], [45, 33.5, 3], [49, 32, 3], [31, 38.5, 2.2]] }, { a: -188, b: -64, c: [[36.8, 35.8, 1.6]] }] },
+  { id: 'ro', n: 'Roma', col: '#c02834', ph: [{ a: -500, b: -338, c: [[12.6, 41.8, .7]] }, { a: -338, b: -264, c: ROMA1 }, { a: -264, b: -202, c: [...ROMA1, [14, 37.5, 1.6], [9, 40, 1.5], [10, 45, 1.5]] }, { a: -202, b: -146, c: ROMA2 }, { a: -146, b: -50, c: ROMA3 }, { a: -50, b: -30, c: ROMA4 }, { a: -30, b: 43, c: ROMA5 }, { a: 43, b: 395, c: ROMA6 }] },
+  { id: 'oc', n: 'Impero d’Occidente', col: '#c02834', ph: [{ a: 395, b: 476, c: ROMA6.filter(([x]) => x < 19) }] },
+  { id: 'or', n: 'Impero d’Oriente', col: '#9a4a9c', ph: [{ a: 395, b: 642, c: ROMA6.filter(([x]) => x >= 19) }] },
+];
+
+export const TECHCOLS = ['Egitto', 'Egeo', 'Italia e isole', 'Centro e nord'];
+// anno di adozione diffusa, tutti valori indicativi
+export const TECH: { n: string; d: string; y: number[] }[] = [
+  { n: 'Grandi opere in pietra', d: 'Djoser, palazzi cretesi, templi di Malta, megaliti atlantici', y: [-2580, -1900, -3600, -4500] },
+  { n: 'Scrittura', d: 'Abido, Creta, alfabeto greco a Ischia, galli con lettere greche', y: [-3200, -1900, -740, -250] },
+  { n: 'Città', d: 'Ieracompoli, Cnosso, centri etruschi, rocche di Hallstatt', y: [-3600, -1900, -800, -600] },
+  { n: 'Bronzo di stagno comune', d: 'L’Egitto usa a lungo soprattutto il rame', y: [-2000, -2500, -2200, -2100] },
+  { n: 'Ferro comune', d: 'L’Egitto arriva dopo l’Egeo', y: [-650, -1050, -900, -750] },
+  { n: 'Moneta', d: 'In Egitto entra con i mercenari greci', y: [-400, -560, -530, -300] },
+];

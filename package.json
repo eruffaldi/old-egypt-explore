@@ -1,0 +1,23 @@
+{
+  "name": "nilo4d",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "tsc --noEmit && vitest run",
+    "build": "tsx scripts/bundle.ts",
+    "package": "tsx scripts/bundle.ts"
+  },
+  "devDependencies": {
+    "@fontsource/alegreya-sans": "^5.0.0",
+    "@fontsource/marcellus": "^5.0.0",
+    "@types/node": "^22.0.0",
+    "@types/three": "^0.180.0",
+    "esbuild": "^0.25.0",
+    "three": "^0.180.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "vitest": "^3.0.0"
+  }
+}

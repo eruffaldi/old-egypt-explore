@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Nilo 4D</title>
+<meta name="claude:search" content="Atlante interattivo in italiano dell'antico Egitto nello spazio e nel tempo, dal 4000 a.C. al 642 d.C. Si sposta l'anno e cambiano città, sovrani e territori su una mappa 3D in rilievo o su una mappa a esagoni da gioco di strategia. Otto città, tra cui Tebe, Alessandria e Roma, si aprono con tavole storiche e fasi datate. Collega i reperti del Museo Egizio di Torino ai luoghi d'origine e agli eventi contemporanei in Europa, con fonti.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/*FONTS*/
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1c1210);--ink:light-dark(#241712,#f7ece2);--mut:light-dark(#6b574c,#c4ada0);--line:light-dark(#e6dad2,#433029);--red:light-dark(#b0331d,#f08a68);--blue:light-dark(#1d4f8f,#8fbcf0);--tint:light-dark(#f6ece6,#2b1d18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow:hidden;display:grid;grid-template-rows:var(--mh,54dvh) auto auto minmax(0,1fr)}
+h1,h2,h3,.yr{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.1;margin:0}p{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:start}:focus-visible{outline:3px solid #ffb02e;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#map{position:relative;overflow:hidden;background:#1d4f8f}#map canvas{display:block;touch-action:none}
+#hud{position:absolute;inset:0 0 auto;padding:12px 14px 34px;color:#fff;pointer-events:none;background:linear-gradient(#0d2b55d9,#0d2b5500)}
+#hud .yr{font-size:clamp(32px,9vw,50px)}#hud h1{font-size:15px;opacity:.9}#era{font-size:17px}
+#mode{position:absolute;top:12px;right:12px;display:flex;border-radius:10px;overflow:hidden;background:#fff;color:#241712;box-shadow:0 2px 10px #0005}
+#mode button{min-height:44px;padding:0 12px;font-weight:700;font-size:15px}#mode [aria-pressed=true]{background:#b0331d;color:#fff}
+#views{position:absolute;right:12px;bottom:10px;display:flex;gap:6px}#views button{min-height:44px;padding:0 13px;border-radius:10px;background:#0d2b55d9;color:#fff;font-size:15px;font-weight:700}
+#cmode{position:absolute;top:12px;right:12px;display:flex;border-radius:10px;overflow:hidden;background:#fff;color:#241712;box-shadow:0 2px 10px #0005}#cmode button{min-height:44px;padding:0 9px;font-weight:700;font-size:15px}#cmode [aria-pressed=true]{background:#b0331d;color:#fff}#cviews{position:absolute;right:12px;bottom:10px;display:flex;gap:6px;}#cplate{position:absolute;left:12px;bottom:66px;min-height:44px;padding:0 13px;border-radius:10px;background:#b0331d;color:#fff;font-size:15px;font-weight:700}#cviews button{min-height:44px;padding:0 13px;border-radius:10px;background:#0d2b55d9;color:#fff;font-size:15px;font-weight:700}
+#north{position:absolute;right:14px;top:64px;line-height:0;pointer-events:none}#scale{position:absolute;left:12px;bottom:14px;color:#fff;font-size:14px;pointer-events:none;background:#0d2b55d9;border-radius:8px;padding:5px 9px}#scale i{display:block;height:5px;border:2px solid #fff;border-top:0;margin-bottom:2px}
+.pin.off{opacity:.55}.pin.off i{background:transparent}.city #hud{padding-right:210px}.city #hud .yr{font-size:30px}.city #hud h1{font-size:19px;opacity:1}
+#pins{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.pin{position:absolute;left:0;top:0;pointer-events:auto;display:flex;align-items:center;gap:4px;height:34px;margin:-17px 0 0 -13px;padding-inline-start:6px;white-space:nowrap;font-size:14px;font-weight:700;color:#fff;text-shadow:0 0 3px #1b0f08,0 0 3px #1b0f08,0 1px 5px #1b0f08}
+.pin i{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #241712;flex:none}.pin.pe i{background:#ff5a36;border-color:#fff}.pin.po i{background:#ffc93c;border-color:#241712;border-radius:3px;rotate:45deg}.pin.big i{width:17px;height:17px}
+.pin.sel b{background:#b0331d;border-radius:5px;padding:1px 6px;text-shadow:none}.pin.nolab b{display:none}
+.hex .pin b{background:var(--c,#4a3a30);padding:1px 7px;border-radius:4px;text-shadow:none;box-shadow:0 1px 4px #0006}
+#time{padding:8px 12px 6px;border-bottom:1px solid var(--line);background:var(--bg)}
+#track{position:relative;height:44px}#bands{position:absolute;inset:13px 0;border-radius:5px;overflow:hidden}#bands i{position:absolute;inset-block:0}
+#ticks i{position:absolute;top:5px;width:2px;height:6px;background:var(--mut)}
+#yr{position:absolute;inset:0;width:100%;height:44px;margin:0;appearance:none;-webkit-appearance:none;background:none;cursor:pointer}
+#yr::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:36px;border-radius:7px;background:#fff;border:3px solid #b0331d;box-shadow:0 1px 5px #0007}#yr::-moz-range-thumb{width:16px;height:30px;border-radius:7px;background:#fff;border:3px solid #b0331d}
+#ctl{display:flex;gap:6px;align-items:center;justify-content:space-between}#ctl button{min-height:44px;padding:0 12px;border-radius:10px;background:var(--tint);font-weight:700;font-size:15px}#ctl #play{background:#b0331d;color:#fff;flex:1;text-align:center}
+#grip{display:grid;place-items:center;width:100%;height:28px;touch-action:none;cursor:ns-resize;background:var(--tint);border-bottom:1px solid var(--line);user-select:none;-webkit-user-select:none}#grip i{width:52px;height:6px;border-radius:3px;background:var(--mut)}#grip.on i{background:var(--red);width:72px}
+.go2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.go2 b{flex:1 1 110px}.go2 a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:var(--tint);font-weight:700;font-size:15px;text-decoration:none}
+#side{display:grid;grid-template-rows:auto minmax(0,1fr)}
+#tabs{display:flex;border-bottom:1px solid var(--line)}#tabs button{flex:1;min-height:46px;text-align:center;font-weight:700;font-size:15px;color:var(--mut);border-bottom:3px solid transparent}#tabs [aria-selected=true]{color:var(--red);border-color:var(--red)}
+#body{overflow-y:auto;padding:14px 14px 40px;overscroll-behavior:contain}
+#body h2{font-size:25px;margin-bottom:4px}#body h3{font-size:20px;margin:20px 0 4px}.mut{color:var(--mut);font-size:15px}
+.ev{display:grid;grid-template-columns:84px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);width:100%}.ev time{font-weight:700;color:var(--blue);font-size:15px}.ev strong{display:block}.ev.now{background:var(--tint);margin-inline:-14px;padding-inline:14px;width:calc(100% + 28px)}.ev.now time{color:var(--red)}
+.tag{font-size:14px;color:var(--mut)}.lk{color:var(--red);font-weight:700}
+.ob{display:grid;grid-template-columns:44px 1fr;gap:6px;border-bottom:1px solid var(--line);padding:8px 0}.ob>label{display:grid;place-items:center;min-height:44px}.ob input{width:24px;height:24px;accent-color:#b0331d}.ob button{width:100%;min-height:44px}.ob strong{font-size:18px}.ob .ev{display:block;border:0;padding:6px 10px;margin:4px 0;width:100%;border-radius:8px;background:var(--tint)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.bar button{min-height:44px;padding:0 14px;border-radius:10px;background:var(--tint);font-weight:700;font-size:15px}.bar .go{background:#b0331d;color:#fff}.bar [aria-pressed=true]{background:#1d4f8f;color:#fff}
+#q{width:100%;min-height:44px;font:inherit;font-size:16px;padding:0 12px;border-radius:10px;border:1px solid var(--mut);background:var(--bg);color:var(--ink)}
+.te{padding:10px 0;border-bottom:1px solid var(--line)}.te div{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:6px}.te span{background:var(--tint);border-radius:7px;padding:5px 6px;font-size:13px;line-height:1.25}.te span b{display:block;font-size:14px}.te .on{background:#1d4f8f;color:#fff}
+#leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:15px;margin:8px 0}#leg i{display:inline-block;width:13px;height:13px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
+a{color:var(--blue)}.src{padding:9px 0;border-bottom:1px solid var(--line)}#load{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:18px;text-align:center;padding:20px}
+@media(min-width:900px){body{grid-template:minmax(0,1fr) auto/minmax(0,1fr) 430px}#map{grid-area:1/1}#grip{display:none}#ctl{justify-content:flex-start}#ctl #play{flex:0 0 220px}#time{grid-area:2/1;border:0;border-top:1px solid var(--line)}#side{grid-area:1/2/3/3;border-inline-start:1px solid var(--line)}}
+@media(max-height:480px) and (max-width:899px){body{grid-template:minmax(0,1fr) auto/3fr 2fr}#grip{display:none}#side{grid-area:1/2/3/3}#hud .yr{font-size:28px}}
+</style>
+</head>
+<body>
+<section id="map" aria-label="Mappa"><div id="load">Carico la mappa…</div><div id="pins"></div>
+<div id="hud"><h1>Nilo 4D</h1><div class="yr" id="year"></div><div id="era"></div></div>
+<div id="mode" role="group" aria-label="Tipo di mappa"><button data-m="geo" aria-pressed="true">Rilievo</button><button data-m="hex" aria-pressed="false">Esagoni</button></div>
+<div id="cmode" role="group" aria-label="Vista della città" hidden><button data-c="src" aria-pressed="true">Fonte</button><button data-c="map" aria-pressed="false">Pianta</button><button data-c="hex" aria-pressed="false">Esagoni</button></div>
+<div id="north" hidden aria-label="Nord"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#0d2b55d9"/><path d="M20 5l6 15h-12z" fill="#ff7a55"/><path d="M20 35l6-15h-12z" fill="#fff"/></svg></div><div id="scale" hidden><i></i><b></b></div>
+<button id="cplate" hidden></button><div id="cviews" hidden><button id="cback">◂ Atlante</button><button id="cfit">Inquadra</button></div><div id="views"><button data-v="eg">Egitto</button><button data-v="eu">Europa</button><button data-v="all">Tutto</button></div></section>
+<section id="time" aria-label="Tempo"><div id="track"><div id="bands"></div><div id="ticks"></div><input id="yr" type="range" min="-4000" max="642" step="1" aria-label="Anno"></div>
+<div id="ctl"><button id="prev" aria-label="Evento precedente">◂ Evento</button><button id="play">Scorri il tempo</button><button id="next" aria-label="Evento successivo">Evento ▸</button></div></section>
+<div id="grip" role="separator" aria-orientation="horizontal" aria-label="Ridimensiona mappa e testo" tabindex="0"><i></i></div>
+<section id="side"><div id="tabs" role="tablist"><button role="tab" data-t="now">Intanto</button><button role="tab" data-t="mus">Museo</button><button role="tab" data-t="tec">Progressi</button><button role="tab" data-t="src">Fonti</button></div><div id="body" role="tabpanel" tabindex="0"></div></section>
+<!--PLANS-->
+<script id="app-payload" type="text/plain">/*PAYLOAD*/</script>
+<script>/*APP*/</script>
+</body>
+</html>
